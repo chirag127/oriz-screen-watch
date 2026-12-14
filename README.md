@@ -2,13 +2,13 @@
 
 [![test](https://github.com/chirag127/oriz-screen-watch/actions/workflows/test.yml/badge.svg)](https://github.com/chirag127/oriz-screen-watch/actions/workflows/test.yml)
 [![scrape](https://github.com/chirag127/oriz-screen-watch/actions/workflows/scrape.yml/badge.svg)](https://github.com/chirag127/oriz-screen-watch/actions/workflows/scrape.yml)
-[![Pages](https://github.com/chirag127/oriz-screen-watch/actions/workflows/deploy.yml/badge.svg)](https://github.com/chirag127/oriz-screen-watch/actions/workflows/deploy.yml)
+[![deploy](https://github.com/chirag127/oriz-screen-watch/actions/workflows/deploy.yml/badge.svg)](https://github.com/chirag127/oriz-screen-watch/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-14b8a6.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB.svg)](pyproject.toml)
 
 **A [screener.in](https://www.screener.in) fundamentals + value-score tracker for a watchlist of Indian value stocks.** Scrapes the company ratio block for each tracked NSE ticker, computes a cross-sectional multi-factor **value score** (NSE Nifty500 Value 50 methodology), ranks the universe cheapest-first, and alerts on Telegram when a stock **newly enters the top-N** ("newly cheap"). State lives as JSON in git (git-as-DB); a static dashboard renders the ranked table.
 
-> **Live dashboard:** https://chirag127.github.io/oriz-screen-watch/
+> **Live dashboard:** https://screen-watch.oriz.in/ (not deployed yet)
 
 ## Data flow
 
@@ -21,7 +21,7 @@ flowchart LR
   D --> F{newly in top-N?}
   F -->|yes| G[Telegram alert]
   F -->|no| H[stay silent · dedup]
-  E --> I[GitHub Pages dashboard]
+  E --> I[Cloudflare Workers dashboard]
 ```
 
 ## Features
@@ -42,7 +42,7 @@ flowchart LR
 | Scoring    | pure Python (deterministic z-score math) |
 | Storage    | git-as-DB (JSON committed each run) |
 | Notify     | Telegram Bot API |
-| Dashboard  | Astro 7 static site, @chirag127/oriz-design + oriz-shell, GitHub Pages |
+| Dashboard  | Astro 7 static site, @chirag127/oriz-design + oriz-shell, Cloudflare Workers static assets |
 | CI/cron    | GitHub Actions (`test.yml`, `scrape.yml`, `deploy.yml`) |
 | Tests      | `pytest` (HTTP fully mocked — golden fixture) |
 
@@ -74,7 +74,7 @@ Build and preview the dashboard (needs `../oriz-kit` built, linked with `file:`)
 npm install --legacy-peer-deps
 npm test
 npm run build
-npm run preview   # http://127.0.0.1:4321/oriz-screen-watch/
+npm run preview   # http://127.0.0.1:4321/
 ```
 
 ## Telegram setup

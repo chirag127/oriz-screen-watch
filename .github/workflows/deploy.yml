@@ -1,41 +1,26 @@
 name: deploy
 
-# Build the Astro site (src/ + data/) and publish dist/ to GitHub Pages whenever
-# the site or the committed data JSON changes on main.
+# Manual only until the owner says go live. Builds site/ and deploys the static
+# assets to the Cloudflare Worker oriz-screen-watch (screen-watch.oriz.in).
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'site/**'
-      - 'public/**'
-      - 'data/**'
-      - 'scripts/**'
-      - 'astro.config.mjs'
-      - 'package.json'
-      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
-          path: w/a/d/oriz-screen-watch
+          path: w/oriz-screen-watch
 
       - uses: actions/setup-node@v5
         with:
@@ -43,21 +28,21 @@ jobs:
 
       - name: Build shared kit (oriz-kit, linked with file:)
         run: |
-          git clone --depth 1 https://github.com/chirag127/oriz-kit.git w/kit
-          cd w/kit
+          git clone --depth 1 https://github.com/chirag127/oriz-kit.git w/oriz-kit
+          cd w/oriz-kit
           corepack enable
           pnpm install --frozen-lockfile
           pnpm --filter @chirag127/oriz-shell build
 
       - name: Build site
-        working-directory: w/a/d/oriz-screen-watch/site
+        working-directory: w/oriz-screen-watch/site
         run: |
           npm install --legacy-peer-deps
           npm run build
 
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: w/a/d/oriz-screen-watch/dist
-      - id: deployment
-        uses: actions/deploy-pages@v5
+      - name: Deploy to Cloudflare Workers
+        working-directory: w/oriz-screen-watch/site
+        run: npx wrangler@4 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

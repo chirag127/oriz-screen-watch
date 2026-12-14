@@ -3,8 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
 
 export default defineConfig({
-  site: 'https://chirag127.github.io',
-  base: '/oriz-screen-watch',
+  site: 'https://screen-watch.oriz.in',
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },
