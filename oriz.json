@@ -1,0 +1,10 @@
+{
+  "$schema": "https://oriz.in/oriz.schema.json",
+  "name": "Apps",
+  "path": "/apps/",
+  "category": "apps",
+  "description": "[![test](https://github.com/chirag127/oriz-screen-watch/actions/workflows/test.yml/badge.svg)](https://github.com/chirag127/oriz-screen-watch/actions/workflows/",
+  "status": "live",
+  "icon": "folder",
+  "items": []
+}
