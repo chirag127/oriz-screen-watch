@@ -1,0 +1,30 @@
+name: notify-oriz-site
+
+# Tells chirag127/oriz-site to rebuild its catalog after a push.
+# Needs a fine-grained token secret ORIZ_DISPATCH_TOKEN (Contents: read and write on oriz-site).
+# Without the secret this job does nothing; oriz-site also rebuilds the catalog every day.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ORIZ_DISPATCH_TOKEN: ${{ secrets.ORIZ_DISPATCH_TOKEN }}
+    steps:
+      - name: Send repository_dispatch
+        run: |
+          if [ -z "$ORIZ_DISPATCH_TOKEN" ]; then
+            echo "ORIZ_DISPATCH_TOKEN is not set. The daily rebuild in oriz-site will pick this change up."
+            exit 0
+          fi
+          curl --fail-with-body -sS -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $ORIZ_DISPATCH_TOKEN" \
+            https://api.github.com/repos/chirag127/oriz-site/dispatches \
+            -d '{"event_type":"oriz-child-updated","client_payload":{"repo":"${{ github.repository }}"}}'
