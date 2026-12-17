@@ -28,8 +28,8 @@ jobs:
 
       - name: Build shared kit (oriz-kit, linked with file:)
         run: |
-          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/chirag127/oriz-kit.git w/oriz-kit
-          cd w/oriz-kit
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/chirag127/oriz-kit.git w/oriz-misc/subs/oriz-kit
+          cd w/oriz-misc/subs/oriz-kit
           corepack enable
           pnpm install --frozen-lockfile
           pnpm --filter @chirag127/oriz-shell build
