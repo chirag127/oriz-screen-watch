@@ -18,3 +18,5 @@ node_modules/
 dist/
 .astro/
 .wrangler/
+data/.refresh.lock
+data/**/.*.tmp

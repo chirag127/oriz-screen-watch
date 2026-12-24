@@ -1,4 +1,5 @@
 [project]
+license = "MIT"
 name = "oriz-screen-watch"
 version = "0.1.0"
 description = "screener.in fundamentals + Nifty500-Value-50-style value-score tracker for Indian equities"

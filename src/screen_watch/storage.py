@@ -2,7 +2,7 @@
 
   data/stocks.json          latest scored universe + meta (site contract)
   data/history/<date>.json  daily append-only snapshot (audit + charts)
-  data/notify-state.json    {topIds:[...], notifiedAt} — drives change-only alerts
+  data/notify-state.json    observed topIds + per-channel delivery acknowledgments
 
 Pure helpers (detect_new_top) are backend-free + unit-tested directly.
 """
@@ -11,6 +11,9 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import tempfile
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -43,8 +46,48 @@ def _load(name: str, default):
 def _write(name: str, payload) -> None:
     f = data_dir() / name
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    text = json.dumps(payload, indent=2, ensure_ascii=False)
+    fd, name = tempfile.mkstemp(prefix=f".{f.name}.", suffix=".tmp", dir=f.parent)
+    os.close(fd)
+    temporary = Path(name)
+    try:
+        temporary.write_text(text, encoding="utf-8")
+        with temporary.open("r+b") as stream:
+            os.fsync(stream.fileno())
+        os.replace(temporary, f)
+    finally:
+        temporary.unlink(missing_ok=True)
 
+
+@contextmanager
+def refresh_lock():
+    """Reject overlapping local refreshes; OS locks are released even on exit."""
+    with (data_dir() / ".refresh.lock").open("a+b") as stream:
+        if os.name == "nt":
+            import msvcrt
+            stream.seek(0, os.SEEK_END)
+            if stream.tell() == 0:
+                stream.write(b"\0")
+                stream.flush()
+            stream.seek(0)
+            try:
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError as exc:
+                raise RuntimeError("another screen-watch refresh is running") from exc
+        else:
+            import fcntl
+            try:
+                fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise RuntimeError("another screen-watch refresh is running") from exc
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                stream.seek(0)
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 def write_stocks(scored: list[dict]) -> str:
     """stocks.json = latest ranked universe (+ ts). Also append a daily history
@@ -61,9 +104,8 @@ def load_notify_state() -> dict:
     return _load("notify-state.json", {"topIds": [], "notifiedAt": None})
 
 
-def save_notify_state(top_ids: list[str], notified_at: str | None = None) -> None:
-    at = notified_at or _now_iso()
-    _write("notify-state.json", {"topIds": sorted(top_ids), "notifiedAt": at, "updatedAt": at})
+def save_notify_state(state: dict) -> None:
+    _write("notify-state.json", state)
 
 
 def detect_new_top(scored: list[dict], prev_top_ids, top_n: int) -> tuple[list[dict], set[str]]:

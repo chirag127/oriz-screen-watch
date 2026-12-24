@@ -2,7 +2,7 @@
 okf_version: "0.3"
 title: "oriz-screen-watch knowledge"
 description: "Repository scope, commands, and navigation for oriz-screen-watch within the ORIZ site family."
-license: AGPL-3.0-or-later
+license: MIT
 ---
 
 # oriz-screen-watch knowledge
