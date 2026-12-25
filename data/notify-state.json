@@ -12,5 +12,27 @@
     "RECLTD"
   ],
   "notifiedAt": "2026-12-24T08:50:52.298243Z",
-  "updatedAt": "2026-12-24T08:50:52.298243Z"
+  "updatedAt": "2026-12-25T08:59:59.731240Z",
+  "legacyState": {
+    "topIds": [
+      "BPCL",
+      "COALINDIA",
+      "GAIL",
+      "HINDPETRO",
+      "IOC",
+      "NMDC",
+      "OIL",
+      "ONGC",
+      "PFC",
+      "RECLTD"
+    ],
+    "notifiedAt": "2026-12-24T08:50:52.298243Z",
+    "updatedAt": "2026-12-24T08:50:52.298243Z"
+  },
+  "channels": {
+    "telegram": {
+      "acknowledgedIds": []
+    }
+  },
+  "version": 2
 }
